@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Averyn Nora{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="section-label">SECURE CHECKOUT</p><h1>Where should it go?</h1></div>
+    <p>{{ cart_count }} {{ 'item' if cart_count == 1 else 'items' }} · {{ currency_symbol }}{{ '%.2f'|format(total) }}</p>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="content-panel mb-4">
+            <h2 class="h4 mb-4">Order items</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Object</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr><td>{{ item.name }}</td><td>{{ currency_symbol }}{{ '%.2f'|format(item.price) }}</td><td>{{ item.quantity }}</td><td>{{ currency_symbol }}{{ '%.2f'|format(item.subtotal) }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="content-panel">
+            <h2 class="h4 mb-4">Shipping information</h2>
+            <form method="POST" action="{{ url_for('place_order') }}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="shipping-name">Full name</label>
+                        <input type="text" class="form-control" id="shipping-name" name="shipping_name" value="{{ user.username }}" autocomplete="name" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="shipping-email">Email</label>
+                        <input type="email" class="form-control" id="shipping-email" name="shipping_email" value="{{ user.email }}" autocomplete="email" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="shipping-phone">Phone number <span class="text-muted">(Required for payment receipt / delivery)</span></label>
+                    <input type="tel" class="form-control" id="shipping-phone" name="shipping_phone" placeholder="e.g. 08012345678" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="shipping-address">Street address</label>
+                    <textarea class="form-control" id="shipping-address" name="shipping_address" rows="2" autocomplete="street-address" required></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="shipping-city">City</label>
+                        <input type="text" class="form-control" id="shipping-city" name="shipping_city" autocomplete="address-level2" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="shipping-postal">Postal code</label>
+                        <input type="text" class="form-control" id="shipping-postal" name="shipping_postal" autocomplete="postal-code" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">Proceed to payment · {{ currency_symbol }}{{ '%.2f'|format(total) }}</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <aside class="summary-panel">
+            <h3>Order summary</h3>
+            <div class="summary-line"><span>Subtotal</span><strong>{{ currency_symbol }}{{ '%.2f'|format(total) }}</strong></div>
+            <div class="summary-line"><span>Shipping</span><strong>Complimentary</strong></div>
+            <div class="summary-line summary-total"><span>Total</span><span>{{ currency_symbol }}{{ '%.2f'|format(total) }}</span></div>
+            <p class="mt-4 mb-0"><small>Stock is reserved and safely deducted upon confirmed payment.</small></p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

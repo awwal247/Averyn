@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — Averyn Nora{% endblock %}
+{% block content %}
+<div class="auth-layout">
+    <section class="auth-intro">
+        <p class="section-label">WELCOME BACK</p>
+        <h1>Your collection, right where you left it.</h1>
+        <p>Sign in to fill your bag, check out, and follow every Averyn Nora order.</p>
+    </section>
+    <section class="auth-form">
+        <h2>Sign in</h2>
+        <form method="POST">
+            <div class="mb-3"><label for="username" class="form-label">Username</label><input type="text" class="form-control" id="username" name="username" autocomplete="username" required></div>
+            <div class="mb-3"><label for="password" class="form-label">Password</label><input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required></div>
+            <button type="submit" class="btn btn-primary w-100">Sign in</button>
+        </form>
+        <p class="mt-4 mb-0">New to Averyn Nora? <a href="{{ url_for('register') }}"><strong>Create an account</strong></a></p>
+        <div class="demo-note"><strong>Demo admin</strong><br>Username: admin<br>Password: admin123</div>
+    </section>
+</div>
+{% endblock %}

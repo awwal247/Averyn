@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — Averyn Nora{% endblock %}
+{% block content %}
+<nav class="breadcrumb-nav" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">Shop</a><span>/</span>
+    <a href="{{ url_for('index', category=product.category) }}">{{ product.category or 'General' }}</a><span>/</span>
+    <span aria-current="page">{{ product.name }}</span>
+</nav>
+
+<section class="product-detail">
+    <div class="product-detail-copy">
+        <p class="section-label">{{ product.category or 'General' }} · OBJECT {{ '%03d'|format(product.id) }}</p>
+        <h1>{{ product.name }}</h1>
+        <p class="detail-price">{{ currency_symbol }}{{ '%.2f'|format(convert_price(product.price)) }}</p>
+        <p class="detail-description">{{ product.description or 'A considered addition to your everyday collection.' }}</p>
+        <div class="detail-rule"></div>
+        <p class="stock-note {{ 'out' if product.stock <= 0 }}">
+            {{ 'Currently out of stock' if product.stock <= 0 else 'Ready to ship · ' ~ product.stock ~ ' available' }}
+        </p>
+        {% if product.stock > 0 %}
+        <form class="detail-purchase" method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+            <input type="hidden" name="destination" value="product">
+            <div>
+                <label for="product-quantity">Quantity</label>
+                <div class="quantity-control" data-quantity-control>
+                    <button type="button" data-step="-1" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+                    <input id="product-quantity" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" inputmode="numeric" aria-label="Quantity">
+                    <button type="button" data-step="1" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-bag-plus"></i> Add to bag</button>
+        </form>
+        {% else %}
+        <button type="button" class="btn btn-primary btn-lg" disabled>Out of stock</button>
+        {% endif %}
+        <div class="detail-benefits">
+            <p><i class="bi bi-box-seam"></i><span><strong>Complimentary shipping</strong>Included with every Averyn Nora order.</span></p>
+            <p><i class="bi bi-arrow-counterclockwise"></i><span><strong>Simple order tracking</strong>Follow every order from your account.</span></p>
+        </div>
+    </div>
+    <div class="product-detail-image">
+        <img src="{{ product.image_url or url_for('static', filename='img/placeholder.svg') }}" alt="{{ product.name }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+    </div>
+</section>
+
+{% if related_products %}
+<section class="related-section" aria-labelledby="related-title">
+    <div class="catalog-heading">
+        <div><p class="section-label">MORE FROM {{ product.category|upper }}</p><h2 id="related-title">You may also like.</h2></div>
+    </div>
+    <div class="product-grid">
+        {% for related in related_products %}
+        <article class="product-card">
+            <a class="product-image-link" href="{{ url_for('product_detail', product_id=related.id) }}">
+                <img src="{{ related.image_url or url_for('static', filename='img/placeholder.svg') }}" class="product-img" alt="{{ related.name }}" loading="lazy">
+                <span class="product-category">{{ related.category or 'General' }}</span>
+            </a>
+            <div class="product-info">
+                <div class="product-title-row">
+                    <h3><a href="{{ url_for('product_detail', product_id=related.id) }}">{{ related.name }}</a></h3>
+                    <p class="product-price">{{ currency_symbol }}{{ '%.2f'|format(convert_price(related.price)) }}</p>
+                </div>
+                <a href="{{ url_for('product_detail', product_id=related.id) }}" class="btn btn-outline-dark w-100">View object</a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

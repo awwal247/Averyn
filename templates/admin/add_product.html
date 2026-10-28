@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Add Product — Averyn Nora Admin{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="section-label">CATALOG MANAGEMENT</p><h1>Add a new object.</h1></div></div>
+<div class="row justify-content-center"><div class="col-lg-8"><div class="content-panel">
+    <form method="POST" enctype="multipart/form-data">
+        <div class="mb-3"><label for="name" class="form-label">Product name *</label><input type="text" class="form-control" id="name" name="name" required></div>
+        <div class="row"><div class="col-md-4 mb-3"><label for="price" class="form-label">Base Price ($ USD) *</label><input type="number" class="form-control" id="price" name="price" step="0.01" min="0" required></div><div class="col-md-4 mb-3"><label for="stock" class="form-label">Stock quantity *</label><input type="number" class="form-control" id="stock" name="stock" min="0" required></div><div class="col-md-4 mb-3"><label for="category" class="form-label">Category *</label><input type="text" class="form-control" id="category" name="category" value="General" required></div></div>
+        <div class="mb-3"><label for="description" class="form-label">Description</label><textarea class="form-control" id="description" name="description" rows="4"></textarea></div>
+        <div class="mb-3"><label for="image" class="form-label">Product image</label><input type="file" class="form-control" id="image" name="image" accept="image/*"><small class="text-muted">Upload an image or provide a URL below.</small></div>
+        <div class="mb-4"><label for="image_url" class="form-label">Or image URL</label><input type="url" class="form-control" id="image_url" name="image_url" placeholder="https://example.com/image.jpg"></div>
+        <div class="d-flex justify-content-end gap-2"><a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-dark">Cancel</a><button type="submit" class="btn btn-primary">Add product</button></div>
+    </form>
+</div></div></div>
+{% endblock %}

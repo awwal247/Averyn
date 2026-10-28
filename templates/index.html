@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Shop the Collection — Averyn Nora{% endblock %}
+{% block content %}
+<section class="store-hero">
+    <div class="hero-copy">
+        <p class="section-label">THE AVERYN NORA EDIT · 2026</p>
+        <h1>Objects for your <span class="highlight">everyday ritual.</span></h1>
+        <p class="hero-intro">Useful, enduring pieces chosen to make daily spaces feel more considered — from the desk to the living room.</p>
+        <a class="btn btn-primary btn-lg" href="#catalog">Explore the collection <i class="bi bi-arrow-down"></i></a>
+    </div>
+    {% if featured_product %}
+    <a class="hero-product" href="{{ url_for('product_detail', product_id=featured_product.id) }}" aria-label="View {{ featured_product.name }}">
+        <img src="{{ featured_product.image_url or url_for('static', filename='img/placeholder.svg') }}" alt="{{ featured_product.name }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+        <span class="hero-product-caption">
+            <span><small>FEATURED OBJECT</small>{{ featured_product.name }}</span>
+            <strong>{{ currency_symbol }}{{ '%.2f'|format(convert_price(featured_product.price)) }}</strong>
+        </span>
+    </a>
+    {% endif %}
+</section>
+
+<section id="catalog" class="catalog-section" aria-labelledby="catalog-title">
+    <div class="catalog-heading">
+        <div>
+            <p class="section-label">SHOP THE COLLECTION</p>
+            <h2 id="catalog-title">Find your next favorite.</h2>
+        </div>
+        <p class="result-count">{{ products|length }} {{ 'object' if products|length == 1 else 'objects' }}</p>
+    </div>
+
+    <form class="catalog-filters-panel" method="GET" action="{{ url_for('index') }}" role="search">
+        <div class="row g-3 align-items-center">
+            <!-- Search field -->
+            <div class="col-lg-4 col-md-6">
+                <div class="search-field">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input id="catalog-search" type="search" name="q" value="{{ query }}" placeholder="Search by name, category, or detail...">
+                </div>
+            </div>
+
+            <!-- Category selector -->
+            <div class="col-lg-3 col-md-6">
+                <select id="category-filter" class="form-select" name="category">
+                    <option value="">All Categories ({{ categories|map(attribute='count')|sum }})</option>
+                    {% for category in categories %}
+                    <option value="{{ category.category }}" {{ 'selected' if selected_category == category.category }}>
+                        {{ category.category }} ({{ category.count }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Sort By (Price & Alphabetic & Stock) -->
+            <div class="col-lg-3 col-md-6">
+                <select id="sort-filter" class="form-select" name="sort">
+                    <option value="newest" {{ 'selected' if sort_by == 'newest' }}>Sort: Newest First</option>
+                    <option value="price_asc" {{ 'selected' if sort_by == 'price_asc' }}>Sort: Price (Lowest to Highest)</option>
+                    <option value="price_desc" {{ 'selected' if sort_by == 'price_desc' }}>Sort: Price (Highest to Lowest)</option>
+                    <option value="name_asc" {{ 'selected' if sort_by == 'name_asc' }}>Sort: Name (A to Z)</option>
+                    <option value="name_desc" {{ 'selected' if sort_by == 'name_desc' }}>Sort: Name (Z to A)</option>
+                    <option value="stock_desc" {{ 'selected' if sort_by == 'stock_desc' }}>Sort: Stock (Most Available)</option>
+                </select>
+            </div>
+
+            <!-- Stock Availability -->
+            <div class="col-lg-2 col-md-6">
+                <select id="stock-filter" class="form-select" name="stock">
+                    <option value="">All Stock</option>
+                    <option value="in_stock" {{ 'selected' if stock_status == 'in_stock' }}>In Stock Only</option>
+                    <option value="out_of_stock" {{ 'selected' if stock_status == 'out_of_stock' }}>Out of Stock</option>
+                </select>
+            </div>
+
+            <!-- Price Range Filter in active currency -->
+            <div class="col-lg-8 col-md-8">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted fw-bold small text-nowrap"><i class="bi bi-tag"></i> Price ({{ currency_symbol }}):</span>
+                    <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="min_price" value="{{ min_price }}" placeholder="Min {{ currency_symbol }}">
+                    <span class="text-muted">—</span>
+                    <input type="number" step="0.01" min="0" class="form-control form-control-sm" name="max_price" value="{{ max_price }}" placeholder="Max {{ currency_symbol }}">
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="col-lg-4 col-md-4 text-md-end d-flex justify-content-md-end gap-2 align-items-center">
+                <button type="submit" class="btn btn-primary btn-sm px-4">
+                    <i class="bi bi-funnel-fill"></i> Apply Filters
+                </button>
+                {% if query or selected_category or min_price or max_price or stock_status or sort_by != 'newest' %}
+                <a class="clear-filter btn btn-outline-dark btn-sm" href="{{ url_for('index') }}">
+                    <i class="bi bi-x-circle"></i> Reset
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    <div class="category-chips" aria-label="Quick category filters">
+        <a class="category-chip {{ 'active' if not selected_category }}" href="{{ url_for('index', q=query, sort=sort_by, min_price=min_price, max_price=max_price, stock=stock_status) }}">All</a>
+        {% for category in categories %}
+        <a class="category-chip {{ 'active' if selected_category == category.category }}" href="{{ url_for('index', category=category.category, q=query, sort=sort_by, min_price=min_price, max_price=max_price, stock=stock_status) }}">
+            {{ category.category }} <small class="opacity-75">({{ category.count }})</small>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+        <article class="product-card">
+            <a class="product-image-link" href="{{ url_for('product_detail', product_id=product.id) }}">
+                <img src="{{ product.image_url or url_for('static', filename='img/placeholder.svg') }}" class="product-img" alt="{{ product.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+                <span class="product-category">{{ product.category or 'General' }}</span>
+            </a>
+            <div class="product-info">
+                <div class="product-title-row">
+                    <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+                    <p class="product-price">{{ currency_symbol }}{{ '%.2f'|format(convert_price(product.price)) }}</p>
+                </div>
+                <p class="product-description">{{ product.description or 'A considered addition to your everyday collection.' }}</p>
+                <p class="stock-note {{ 'out' if product.stock <= 0 }}">
+                    {{ 'Out of stock' if product.stock <= 0 else 'In stock · ' ~ product.stock ~ ' available' }}
+                </p>
+                <div class="product-actions">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-dark">Details</a>
+                    {% if product.stock > 0 %}
+                    <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-bag-plus"></i> Add to bag</button>
+                    </form>
+                    {% else %}
+                    <button type="button" class="btn btn-primary" disabled>Unavailable</button>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <h3>No objects found</h3>
+        <p>Try a different search term or browse the full collection.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">View all products</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Complete Payment — {{ order.order_id }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="section-label">SECURE CHECKOUT</p>
+        <h1>Complete your payment</h1>
+    </div>
+    <span class="badge text-bg-{{ 'success' if order.payment_status == 'paid' else 'warning' }}">
+        {{ (order.payment_status or 'unpaid')|upper }}
+    </span>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-lg-7">
+        <div class="content-panel mb-4">
+            <h2 class="h4 mb-3">Order Details</h2>
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Order ID:</span>
+                <code>{{ order.order_id }}</code>
+            </div>
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Transaction Reference:</span>
+                <small><code>{{ order.payment_reference }}</code></small>
+            </div>
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Customer Name:</span>
+                <span>{{ order.shipping_name }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Customer Email:</span>
+                <span>{{ order.shipping_email }}</span>
+            </div>
+            {% if order.shipping_phone %}
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Phone Number:</span>
+                <span>{{ order.shipping_phone }}</span>
+            </div>
+            {% endif %}
+            <div class="d-flex justify-content-between py-3 fs-4 fw-bold">
+                <span>Amount Due:</span>
+                <span class="text-primary">{{ currency_symbol }}{{ '%.2f'|format(order.total_amount) }} {{ currency_code }}</span>
+            </div>
+        </div>
+
+        <div class="content-panel text-center p-4">
+            {% if is_mock %}
+                <div class="alert alert-info text-start mb-4">
+                    <h5 class="alert-heading"><i class="bi bi-info-circle-fill"></i> Paystack Pre-Integration Sandbox Mode</h5>
+                    <p class="mb-0">
+                        Paystack API keys are not yet configured in your <code>.env</code> file.
+                        Use the simulation actions below to test the full lifecycle of orders, stock updates, and fulfillment.
+                    </p>
+                </div>
+
+                {% if order.payment_status != 'paid' %}
+                <div class="d-grid gap-3">
+                    <a href="{{ url_for('paystack_callback', reference=order.payment_reference, trxref=order.payment_reference) }}" class="btn btn-success btn-lg">
+                        <i class="bi bi-check-circle"></i> Simulate Successful Payment
+                    </a>
+                    <a href="{{ url_for('my_orders') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Pay Later / View Orders
+                    </a>
+                </div>
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle-fill"></i> This order has been paid and verified.
+                </div>
+                <a href="{{ url_for('order_confirmation', order_id=order.order_id) }}" class="btn btn-primary">
+                    View Order Confirmation
+                </a>
+                {% endif %}
+
+            {% else %}
+                {% if order.payment_status != 'paid' %}
+                <div class="text-center py-3">
+                    <p class="lead mb-4">Select how you would like to proceed with payment:</p>
+                    <div class="d-grid gap-3">
+                        <button id="paystack-popup-btn" class="btn btn-primary btn-lg">
+                            <i class="bi bi-shield-lock"></i> Pay {{ currency_symbol }}{{ '%.2f'|format(order.total_amount) }} with Paystack Popup
+                        </button>
+                        <a href="{{ url_for('paystack_callback', reference=order.payment_reference) }}" class="btn btn-outline-dark">
+                            Standard Paystack Checkout Page
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Paystack Inline Popup JS -->
+                <script src="https://js.paystack.co/v1/inline.js"></script>
+                <script>
+                    document.getElementById('paystack-popup-btn').addEventListener('click', function(e) {
+                        e.preventDefault();
+                        var handler = PaystackPop.setup({
+                            key: '{{ paystack_public_key }}',
+                            email: '{{ order.shipping_email }}',
+                            amount: {{ (order.total_amount * 100)|round|int }},
+                            currency: '{{ currency_code }}',
+                            ref: '{{ order.payment_reference }}',
+                            metadata: {
+                                order_id: '{{ order.order_id }}',
+                                custom_fields: [
+                                    {
+                                        display_name: "Customer Name",
+                                        variable_name: "customer_name",
+                                        value: "{{ order.shipping_name }}"
+                                    }
+                                ]
+                            },
+                            callback: function(response) {
+                                window.location.href = "{{ url_for('paystack_callback', _external=True) }}?reference=" + response.reference;
+                            },
+                            onClose: function() {
+                                alert('Payment window closed before completing.');
+                            }
+                        });
+                        handler.openIframe();
+                    });
+                </script>
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle-fill"></i> Order has already been paid.
+                </div>
+                <a href="{{ url_for('order_confirmation', order_id=order.order_id) }}" class="btn btn-primary">
+                    View Confirmation
+                </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

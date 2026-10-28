@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Order Detail — Averyn Nora Admin{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-receipt"></i> Order Details</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Order Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Order ID:</strong> <code class="fs-6">{{ order.order_id }}</code></p>
+                        <p><strong>Date:</strong> {{ order.created_at }}</p>
+                        <p><strong>Customer:</strong> {{ order.username }}</p>
+                        <p><strong>Email:</strong> {{ order.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Total Amount:</strong> <span class="text-success fw-bold fs-5">{{ currency_symbol }}{{ "%.2f"|format(order.total_amount) }}</span></p>
+                        <p>
+                            <strong>Order Status:</strong>
+                            <span class="badge bg-{{ 'success' if order.status in ['successful', 'delivered'] else 'danger' if order.status in ['unsuccessful', 'not_delivered'] else 'warning' }} fs-6">
+                                {{ order.status.upper() }}
+                            </span>
+                        </p>
+                        <p>
+                            <strong>Payment Status:</strong>
+                            <span class="badge bg-{{ 'success' if order.payment_status == 'paid' else 'warning' }} fs-6">
+                                {{ (order.payment_status or 'unpaid')|upper }}
+                            </span>
+                        </p>
+                        {% if order.payment_reference %}
+                        <p><strong>Payment Ref:</strong> <code>{{ order.payment_reference }}</code></p>
+                        {% endif %}
+                        {% if order.payment_channel %}
+                        <p><strong>Channel:</strong> <span class="badge bg-secondary">{{ order.payment_channel|upper }}</span></p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if order.shipping_address %}
+                <div class="shipping-details">
+                    <strong>Shipping address</strong><br>
+                    {{ order.shipping_name }} · {{ order.shipping_email }}<br>
+                    {{ order.shipping_address }}<br>
+                    {{ order.shipping_city }}, {{ order.shipping_postal }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Order Items</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order_items %}
+                        <tr>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ currency_symbol }}{{ "%.2f"|format(item.price) }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ currency_symbol }}{{ "%.2f"|format(item.price * item.quantity) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">Total:</th>
+                            <th class="text-success">{{ currency_symbol }}{{ "%.2f"|format(order.total_amount) }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> Update Order</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Order Fulfillment Status</label>
+                        <select class="form-select" name="status">
+                            <option value="pending" {{ 'selected' if order.status == 'pending' }}>Pending</option>
+                            <option value="processing" {{ 'selected' if order.status == 'processing' }}>Processing</option>
+                            <option value="successful" {{ 'selected' if order.status == 'successful' }}>Successful</option>
+                            <option value="delivered" {{ 'selected' if order.status == 'delivered' }}>Delivered</option>
+                            <option value="unsuccessful" {{ 'selected' if order.status == 'unsuccessful' }}>Unsuccessful</option>
+                            <option value="not_delivered" {{ 'selected' if order.status == 'not_delivered' }}>Not Delivered</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Status</label>
+                        <select class="form-select" name="payment_status">
+                            <option value="unpaid" {{ 'selected' if order.payment_status == 'unpaid' }}>Unpaid</option>
+                            <option value="paid" {{ 'selected' if order.payment_status == 'paid' }}>Paid</option>
+                            <option value="failed" {{ 'selected' if order.payment_status == 'failed' }}>Failed</option>
+                            <option value="refunded" {{ 'selected' if order.payment_status == 'refunded' }}>Refunded</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

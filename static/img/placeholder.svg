@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-labelledby="title desc">
+  <title id="title">Averyn Nora product image placeholder</title>
+  <desc id="desc">Averyn Nora wordmark on a cool gray background.</desc>
+  <rect width="900" height="900" fill="#eef0f2"/>
+  <circle cx="450" cy="390" r="150" fill="#d5efef"/>
+  <path d="M355 465 450 250 545 465M395 385h110" fill="none" stroke="#005d71" stroke-width="22" stroke-linecap="square"/>
+  <text x="450" y="650" text-anchor="middle" fill="#121317" font-family="Arial, sans-serif" font-size="54" font-weight="600">Averyn Nora</text>
+  <text x="450" y="700" text-anchor="middle" fill="#525355" font-family="Arial, sans-serif" font-size="20" letter-spacing="6">THE EVERYDAY STORE</text>
+</svg>

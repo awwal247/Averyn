@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.order_id }} — Averyn Nora{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="section-label">ORDER {{ order.order_id }}</p><h1>{{ 'Thank you. Order confirmed.' if order.status == 'successful' else 'Order received.' }}</h1></div>
+    <span class="badge text-bg-{{ 'success' if order.status in ['successful', 'delivered'] else 'danger' if order.status in ['unsuccessful', 'not_delivered'] else 'warning' }}">{{ order.status.replace('_', ' ').upper() }}</span>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="content-panel">
+            <h2 class="h4">Order items</h2>
+            <div class="table-responsive">
+                <table class="table mt-3">
+                    <thead><tr><th>Object</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+                    <tbody>{% for item in order_items %}<tr><td>{{ item.product_name }}</td><td>{{ currency_symbol }}{{ '%.2f'|format(item.price) }}</td><td>{{ item.quantity }}</td><td>{{ currency_symbol }}{{ '%.2f'|format(item.price * item.quantity) }}</td></tr>{% endfor %}</tbody>
+                    <tfoot><tr><th colspan="3" class="text-end">Total</th><th>{{ currency_symbol }}{{ '%.2f'|format(order.total_amount) }}</th></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="content-panel">
+            <h2 class="h4">Order details</h2>
+            <div class="order-meta">
+                <p><strong>Placed</strong><br>{{ order.created_at }}</p>
+                <p><strong>Total</strong><br>{{ currency_symbol }}{{ '%.2f'|format(order.total_amount) }}</p>
+                <p><strong>Payment Status</strong><br><span class="badge text-bg-{{ 'success' if order.payment_status == 'paid' else 'warning' }}">{{ (order.payment_status or 'unpaid')|upper }}</span></p>
+                {% if order.payment_reference %}
+                <p class="mb-0"><strong>Paystack Reference</strong><br><small><code>{{ order.payment_reference }}</code></small></p>
+                {% endif %}
+            </div>
+            {% if order.shipping_address %}
+            <div class="shipping-details"><strong>Shipping to</strong><br>{{ order.shipping_name }}<br>{{ order.shipping_address }}<br>{{ order.shipping_city }}, {{ order.shipping_postal }}<br>{{ order.shipping_email }}</div>
+            {% endif %}
+            <div class="d-grid gap-2 mt-3"><a href="{{ url_for('my_orders') }}" class="btn btn-primary">View all orders</a><a href="{{ url_for('index') }}" class="btn btn-outline-dark">Continue shopping</a></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
